@@ -93,6 +93,114 @@
 <p><em>Enjoy the life. Find your meaning.</em></p>]]></content:encoded>
   </item>
   <item>
+    <title>Did the Coding Agent Actually Fix the Bug?</title>
+    <link>https://karanjakhar.net/blog/patchgym/</link>
+    <guid>https://karanjakhar.net/blog/patchgym/</guid>
+    <pubDate>Thu, 15 Jan 2026 00:00:00 -0000</pubDate>
+    <description>I built PatchGym to test the fixes coding agents submit. Then I gave it a calculator that thinks five divided by two is two. It passed.</description>
+    <content:encoded><![CDATA[<p>I wrote a calculator that divides five by two and gives you two. Then I ran it through <a href="https://github.com/karanjakhar7/patchgym">PatchGym</a>, a tool I built to evaluate coding agents.</p>
+<p><code>RESOLVED</code>.</p>
+<p>I had put the bug there deliberately. What I found amusing was that I had also written the requirements, the tests and the code that decided whether the requirements were met. Somewhere between the three, I had managed to lose half a unit.</p>
+<h2 id="what-does-it-mean-to-be-good-at-coding">What does it mean to be good at coding?</h2>
+<p>Suppose I ask a language model to write a function that calculates the average order value for a shop. I tell it to divide the total revenue by the number of orders and to return <code>None</code> if there were no orders.</p>
+<p>I can run the function on a few inputs and check the answers. This is roughly the kind of question <a href="https://arxiv.org/abs/2107.03374">HumanEval</a> and <a href="https://arxiv.org/abs/2108.07732">MBPP</a> help us answer. Given a description of what a small piece of code should do, can the model write it?</p>
+<p>Now imagine the person who runs the shop raises an issue.</p>
+<blockquote>
+<p>We were closed on Sunday. Why does the dashboard say our average order value was ₹0? It used to show a dash.</p>
+</blockquote>
+<p>Maybe the function I just asked the model to write is already there and works perfectly well. Somewhere on the way to the dashboard, somebody decided to display a zero whenever a value was missing.</p>
+<p>I could fix Sunday by replacing every zero in that column with a dash. On Monday, ten people place orders using a 100% discount coupon. What should the dashboard show now?</p>
+<p>By the time I&rsquo;ve found the right function and told the model what it should do, I&rsquo;ve done a fair bit of the work I wanted help with.</p>
+<p>That&rsquo;s what I like about <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a>. Its authors paired real GitHub issues with the pull requests that resolved them. You give the system the issue and the repository as it stood before the fix. It has to figure out where to make the change. You can then apply its patch and run tests to see whether it solved the problem and what else it might have broken.</p>
+<h2 id="am-i-evaluating-the-model-or-the-agent">Am I evaluating the model or the agent?</h2>
+<p>Imagine two agents using the same LLM. Both run the tests. One sends the model the last ten lines of output, which happen to say that one test failed and 483 passed. The other sends it the failed assertion from the test for Monday&rsquo;s orders.</p>
+<div class="codehilite"><pre><span></span><code>AssertionError: expected &#39;₹0&#39;, got &#39;—&#39;
+</code></pre></div>
+
+<p>If the second agent fixes the bug on the next attempt, I&rsquo;d be inclined to give some credit to whoever decided which ten lines to keep.</p>
+<p>The LLM decides what to try next based on what it can see. The agent is the whole system, including the model, the tools it can use, the code that feeds the results back to it and the rules for when to stop. Even <a href="https://arxiv.org/abs/2405.15793">the way you let a model navigate and edit files</a> can affect how many issues it solves.</p>
+<p>The percentage of issues an agent resolves tells me how that particular setup did. To learn what made a difference, I need to decide what to hold constant.</p>
+<p>If I&rsquo;m choosing <strong>a model</strong> for my agent, I&rsquo;d keep the tools, instructions, tasks and time limit the same and swap the model. If I&rsquo;m changing <strong>the agent</strong>, I might keep the model and change just one line in its instructions.</p>
+<blockquote>
+<p>Reproduce the bug before you start editing files.</p>
+</blockquote>
+<p>Does that help? On which issues? Is it worth the extra time?</p>
+<h2 id="why-i-built-patchgym">Why I built PatchGym</h2>
+<p>I&rsquo;d like to try both versions on bugs I&rsquo;ve already fixed in my own projects. I know why the fix mattered, I have a working solution, and I can usually think of a few other things I&rsquo;d be rather upset to see break.</p>
+<p>I built PatchGym so I could turn an old issue into a repeatable experiment. I wanted to change one line in the agent tomorrow and give it the same starting point, the same time to work and the same tests at the end.</p>
+<p>There&rsquo;s a small catch. If I give the agent my usual checkout and ask it to go back to that commit, it can also go forward. The answer is sitting in the Git history.</p>
+<p>And quite often, when I&rsquo;m fixing a bug, looking at how somebody solved a similar problem in the past is exactly what I&rsquo;d do. It would be a little silly to give an agent access to the solution and then complain about its resourcefulness.</p>
+<h2 id="what-the-agent-gets-to-see">What the agent gets to see</h2>
+<p>In PatchGym I put together a <a href="https://github.com/karanjakhar7/patchgym/tree/master/examples/tiny">task</a> with the issue, a specific commit, instructions to set up the environment, a known fix and the tests I&rsquo;ll use to evaluate a submission.</p>
+<p>The agent gets the problem and a working copy of the repository in a Docker container. When I <a href="https://github.com/karanjakhar7/patchgym#running-a-litellm-solver">use an LLM</a>, I give it one tool, a shell inside that container. It can read the code, run the ordinary tests and write its own. I keep the reference fix and the grading instructions outside the container.</p>
+<p>For example, one of the <a href="https://github.com/karanjakhar7/patchgym/tree/master/examples/swebench-pro-navidrome">SWE-bench Pro tasks I included</a> asks the agent to make a few Go clients internal to their packages in Navidrome, a music server. One of the <a href="https://github.com/karanjakhar7/patchgym/blob/292b24e1daaa991b4cf0a773bd873c282d20fa64/examples/swebench-pro-navidrome/test.patch#L9-L10">test changes</a> replaces <code>NewClient</code> with <code>newClient</code>. In Go, that capital letter is what makes the name public. Show the agent the test change and you&rsquo;ve just handed it part of the answer.</p>
+<p>Some of the tests I want to grade it on may already be in the repository. Deleting those files is only half the job. Git is particularly good at remembering things you&rsquo;ve deleted. So I remove the selected files, make what remains the first commit in a new history and prune the old Git objects. The agent&rsquo;s workspace has no network access by default.</p>
+<p>There&rsquo;s a detail here that I quite like. Suppose the agent makes a fix, commits it and finishes with a clean working tree. A plain <code>git diff</code> would give me an empty patch. If I compare against the original repository instead, it&rsquo;ll look like the agent deleted the tests I hid from it.</p>
+<p>So I <a href="https://github.com/karanjakhar7/patchgym/blob/292b24e1daaa991b4cf0a773bd873c282d20fa64/src/patchgym/engine.py#L399-L451">save the commit the agent started with</a> and take the diff against that.</p>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>-A
+git<span class="w"> </span>diff<span class="w"> </span>--cached<span class="w"> </span>--binary<span class="w"> </span>--full-index<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$solver_base</span><span class="s2">&quot;</span>
+</code></pre></div>
+
+<p>Only that patch goes into a second, fresh container. There I apply it to the original commit, add the hidden tests and run them with the network disabled.</p>
+<p>If the agent installed a dependency by hand and forgot to add it to the project, I want to find out the same way you would if you pulled my changes on your machine.</p>
+<h2 id="who-tests-the-tests">Who tests the tests?</h2>
+<p>Back to the calculator. The original bug was that it returned zero when you divided by zero. I wanted it to raise a <code>ValueError</code> with a specific message. The <a href="https://github.com/karanjakhar7/patchgym/blob/master/examples/tiny/requirements.md">other requirement</a>, in its entirety, was <em>“Preserve normal division behavior.”</em></p>
+<p>Before I let an agent attempt the task, PatchGym runs the tests on the original code and again with the known fix. I&rsquo;m looking for two things.</p>
+<ul>
+<li><strong>Fail-to-pass.</strong> The test that expects an exception when I divide 10 by 0 should fail on the original code and pass once I apply the fix.</li>
+<li><strong>Pass-to-pass.</strong> Dividing 8 by 2 should give me 4 both times.</li>
+</ul>
+<p>If the original code already passes everything, an agent can solve the issue by doing absolutely nothing. In fact, PatchGym has a solver called <code>noop</code> that does exactly that. I ran it. The result was <code>UNRESOLVED</code>.</p>
+<p>The known fix gives me a way to check the task. The agent is free to arrive at a completely different implementation.</p>
+<p>So I tried one.</p>
+<div class="codehilite"><pre><span></span><code><span class="w"> </span>    if divisor == 0:
+<span class="gd">-        return 0</span>
+<span class="gd">-    return dividend / divisor</span>
+<span class="gi">+        raise ValueError(&quot;divisor must not be zero&quot;)</span>
+<span class="gi">+    return dividend // divisor</span>
+</code></pre></div>
+
+<p>The extra slash makes Python round the quotient down. Eight divided by two is still four. Even the test available to the agent, which checks 9 divided by −3, passes.</p>
+<p>I had taken the trouble to test a negative divisor and somehow picked two numbers that divide perfectly again.</p>
+<h2 id="half-a-unit">Half a unit</h2>
+<p>You can reproduce this from the <a href="https://github.com/karanjakhar7/patchgym#quick-start">PatchGym repository</a> with Docker running and <code>uv</code> installed. I used a script in place of a model so I could make the exact same mistake twice.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>patchgym<span class="w"> </span>init<span class="w"> </span>examples/tiny
+uv<span class="w"> </span>run<span class="w"> </span>patchgym<span class="w"> </span>validate<span class="w"> </span>examples/tiny
+uv<span class="w"> </span>run<span class="w"> </span>patchgym<span class="w"> </span>run<span class="w"> </span>examples/tiny<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--solver<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--solver-file<span class="w"> </span>examples/tiny/example_solver.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--solver-command<span class="w"> </span><span class="s1">&#39;</span>
+<span class="s1">    python /solver/example_solver.py &amp;&amp;</span>
+<span class="s1">    sed -i &quot;s|dividend / divisor|dividend // divisor|&quot; tinycalc.py &amp;&amp;</span>
+<span class="s1">    python -B -m unittest discover</span>
+<span class="s1">  &#39;</span>
+</code></pre></div>
+
+<p>The example script fixes the original bug. The next line slips in the extra slash. The visible test passed, both hidden tests passed, and PatchGym reported <code>RESOLVED</code>.</p>
+<p>I made a copy of <code>examples/tiny</code> and added these three lines, including the blank line, just above <code>test_zero_raises</code> in <code>test.patch</code>. Since it&rsquo;s a Git patch, I also changed the line count in the header from <code>+1,13</code> to <code>+1,16</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="gi">+    def test_fraction(self) -&gt; None:</span>
+<span class="gi">+        self.assertEqual(divide(5, 2), 2.5)</span>
+<span class="gi">+</span>
+</code></pre></div>
+
+<p>It&rsquo;s a new test, but it belongs in <code>pass_to_pass</code>. Five divided by two was already giving me the right answer <strong>before</strong> I asked anybody to fix anything.</p>
+<p>I added <code>tests.test_zero.DivideZeroTests.test_fraction</code> to that list in <code>task.json</code> and ran the same three commands with the new task directory. The solver script stayed the same.</p>
+<p>Both versions of the task passed validation. I checked the two patches the solver submitted, byte for byte. They were identical.</p>
+<p>This time PatchGym reported <code>UNRESOLVED</code>.</p>
+<div class="codehilite"><pre><span></span><code>AssertionError: 2 != 2.5
+</code></pre></div>
+
+<p>The original one-line fix still passed.</p>
+<h2 id="what-did-i-forget-to-ask">What did I forget to ask?</h2>
+<p>Suppose I&rsquo;d run the same agent with two different models on the original task. One made the one-line fix. The other slipped in the extra slash. I&rsquo;d have given them both a score of one. If the second one was faster and cheaper, I might even have gone ahead and picked it.</p>
+<p>I could also use <a href="https://github.com/karanjakhar7/patchgym#quick-start">PatchGym&rsquo;s verdict</a> as a reward in a reinforcement learning loop. Give a patch a 1 if it passes and a 0 if it fails. Set aside runs where the judge itself broke. With the original tests, I&rsquo;d be rewarding the model for a patch that lost me half a unit.</p>
+<p>What bothers me a little is how much easier it was to be precise about the thing I wanted changed. I knew the type of exception I wanted, right down to the wording of the error message. For everything I wanted to keep, I wrote <em>“Preserve normal division behavior.”</em></p>
+<p>We do this quite often when we ask somebody to change something. We spend a fair amount of time explaining what&rsquo;s wrong and leave them to figure out all the things we like about the way it already works.</p>
+<p>When I&rsquo;m writing an evaluation, I find it useful to ask one more question.</p>
+<p><strong>What could I do with this software yesterday that I might lose tomorrow if the fix goes through?</strong></p>
+<p>For my calculator, it was dividing five by two. For the shopkeeper, it was telling the difference between a day with no orders and a day when everything was free.</p>]]></content:encoded>
+  </item>
+  <item>
     <title>The Illusion of Empty Sacrifices: Stop Mimicking Idols the Wrong Way</title>
     <link>https://karanjakhar.net/blog/empty-sacrifice/</link>
     <guid>https://karanjakhar.net/blog/empty-sacrifice/</guid>
