@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/static/style.css" data-frontend-css>
   <link rel="stylesheet" href="/static/pygments.css" data-frontend-css>
   <link rel="stylesheet" href="/static/frontend-off.css" data-frontend-off-css disabled>
+  <link rel="stylesheet" href="/static/reading.css">
   <script>
     try {
       if (localStorage.getItem("karan-frontend-off") === "1") {
@@ -44,6 +45,7 @@
 </head>
 <body class="blog-post-page">
   <div class="site-shell">
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site-header">
       <div class="container">
         <a class="brand" href="/">Karan Jakhar</a>
@@ -64,29 +66,24 @@
               href="https://drive.google.com/file/d/1EG6JURb2-vgF0dbtkOVAtxGb1j3czvfp"
 target="_blank" rel="noreferrer"            >Resume</a>
         </nav>
-        <div class="header-controls">
+        <div class="header-controls" hidden>
           <button type="button" id="frontend-toggle" class="frontend-toggle" aria-pressed="false">frontend off</button>
-          <button type="button" id="void-toggle" class="void-toggle" aria-label="Darker mode">darker</button>
         </div>
       </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
   <article class="section article-shell">
     <div class="container narrow">
-      <p class="section-label"><a class="text-link" href="/blog/">Back to blog</a></p>
+      <p class="section-label"><a class="text-link archive-return" href="/blog/">← Back to blog</a></p>
       <header class="article-header">
-<p class="tag-row"><span class="tag tag-category">Notions</span></p>        <h1>Ideal State Fallacy</h1>
+          <p class="tag-row"><a class="tag tag-category" href="/blog/?category=Note%20to%20Self">Note to Self</a></p>
+        <h1>Ideal State Fallacy</h1>
         <p class="post-meta">February 11, 2024 · 4 min read</p>
-        <p class="content-audit">Words: 799 · Decorative elements required to understand this: 0</p>
-          <p class="tag-row">
-              <span class="tag">Action</span>
-              <span class="tag">Perfectionism</span>
-          </p>
       </header>
       <div class="article-body"><p>The ideal time to take an action never arrives. The utopian state is unachievable. We are never fully prepared. But that&rsquo;s okay.<br>
 We usually start with chaos, and as we go further, we bring order to it, but the perfect order stays unachievable.</p>
-<h3 id="two-types-of-ideal-state-expectation-traps">Two types of ideal state expectation traps:</h3>
+<h2 id="two-types-of-ideal-state-expectation-traps">Two types of ideal state expectation traps:</h2>
 <p><strong>The Preconditions</strong> - The ideal state to take action:<br>
 The ideal state for starting something new rarely exists.<br>
 Let&rsquo;s start by recalling an event that happened a few days back:</p>
@@ -101,7 +98,7 @@ Perfectionism is a lack of courage and fear of judgment in disguise.</p>
 <p>The efficiency of an internal combustion engine is approximately 30%. Imagine if the people who were building the first IC engine had insisted on waiting until they achieved 100% efficiency before installing the engines in cars. Guess what? We wouldn&rsquo;t have had cars until now, and we wouldn&rsquo;t have them in the near future either.</p>
 <p>Air resistance is not negligible; we cannot ignore real-life friction, whether in physics problems or in life.<br>
 Thermodynamically, achieving absolute zero is impossible; it&rsquo;s simply a fundamental aspect of reality.</p>
-<h3 id="solution">Solution:</h3>
+<h2 id="solution">Solution:</h2>
 <p><strong>Time:</strong><br>
 If it is a new thing for which you feel you don&rsquo;t have enough time, start taking small actions. Squeeze the new activity in regardless, and it will make time for itself. As Parkinson&rsquo;s law states, <em>&ldquo;Work expands to fill the time allotted for its completion.&rdquo;</em></p>
 <p>There might be activities in our day that don&rsquo;t need as much time, and if given less time, they will still finish with optimum results. Accept that this life is what we have, and it is finite-you will be gone soon. Why don&rsquo;t we play the most magnificent game while we are here? Do what&rsquo;s meaningful?</p>
@@ -109,18 +106,33 @@ If it is a new thing for which you feel you don&rsquo;t have enough time, start 
 Just do it. Publish the article you&rsquo;ve been holding on to. Start the business you&rsquo;ve been wanting to. Accept that you won&rsquo;t be perfect in the first iteration. A lot of the time, if you increase the quantity, your quality also improves.</p>
 <p>For example, making one perfect video on YouTube is hard, but making a lot of good videos helps you improve and make the perfect one eventually. The same goes for any other activity. Don&rsquo;t let the pursuit of perfection paralyze your progress; take action, learn from your experiences, and keep moving forward.</p>
 <p>Let&rsquo;s just agree that the first few iterations of anything will suck. I have been delaying blogging for years, and still, my first blog is not near perfect. But now I have taken the step of delivering a bit less than a perfect blog, learning from the mistakes, and improving.</p></div>
-      <div class="contact-panel article-cta">
-        <div class="contact-copy">
-          <p class="section-label">Let's talk</p>
-          <h2>Building something at the edge of AI?</h2>
-        </div>
-        <div class="contact-actions">
-            <a class="button button-secondary-light" href="mailto:kjakhar4321@gmail.com">Email me</a>
-            <a class="button button-secondary-light" href="https://www.linkedin.com/in/karanjakhar7" rel="noreferrer" target="_blank">LinkedIn</a>
-        </div>
-      </div>
+      <footer class="article-end">
+          <p class="tag-row">
+              <a class="tag" href="/blog/?tag=Action">Action</a>
+              <a class="tag" href="/blog/?tag=Perfectionism">Perfectionism</a>
+          </p>
+        <p class="content-audit">Words: 799 · Decorative elements required to understand this: 0</p>
+          <nav class="related-posts" aria-label="Related posts">
+            <h2 class="section-label">Read next</h2>
+              <a href="/blog/notes-on-finding-your-own-way/">Notes on Finding Your Own Way <span aria-hidden="true">→</span></a>
+              <a href="/blog/empty-sacrifice/">The Illusion of Empty Sacrifices: Stop Mimicking Idols the Wrong Way <span aria-hidden="true">→</span></a>
+          </nav>
+        <a class="text-link archive-return" href="/blog/">← Back to blog</a>
+      </footer>
     </div>
   </article>
+  <script>
+    // Retain the reader's archive filters without changing canonical article URLs.
+    if (document.referrer) {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname === '/blog/' && from.search) {
+        document.querySelectorAll('.archive-return').forEach(link => {
+          link.href = from.pathname + from.search;
+          link.textContent = '← Back to results';
+        });
+      }
+    }
+  </script>
     </main>
 
     <footer class="site-footer">
@@ -143,8 +155,6 @@ Just do it. Publish the article you&rsquo;ve been holding on to. Start the busin
       </div>
     </footer>
   </div>
-  <script src="/static/hero-constellation.js" defer></script>
-  <script src="/static/contact-net.js" defer></script>
   <script>
     (function () {
       var key = "karan-frontend-off";
@@ -168,11 +178,14 @@ Just do it. Publish the article you&rsquo;ve been holding on to. Start the busin
         if (localStorage.getItem(key) === "1") setFrontendOff(true);
       } catch (e) {}
       if (button) {
+        button.parentElement.hidden = false;
         button.addEventListener("click", function () {
           setFrontendOff(!isFrontendOff());
         });
       }
       window.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.isContentEditable) return;
+        if (document.querySelector(".void-overlay")) return;
         if (event.key !== "f" && event.key !== "F") return;
         if (event.target.matches && event.target.matches("input, textarea, select")) return;
         setFrontendOff(!isFrontendOff());

@@ -1,0 +1,140 @@
+/* Shared by the standard and frontend-off views. */
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible,
+.post-filter:focus-visible {
+  outline: 2px solid var(--accent, #d7b8ee);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  transform: translateY(-200%);
+  z-index: 10;
+  background: #111;
+  color: #fff;
+  padding: 0.6rem 1rem;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.archive-tools,
+.article-body [id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.category-options,
+.post-byline,
+.tag-row,
+.result-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+button.tag,
+a.tag,
+summary,
+#clear-filters {
+  cursor: pointer;
+  min-height: 2rem;
+}
+
+summary {
+  line-height: 2;
+}
+
+.topic-picker p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+#active-tags {
+  margin-top: 0.75rem;
+}
+
+.result-line {
+  justify-content: space-between;
+  min-height: 2rem;
+  margin: 0.5rem 0 1rem;
+}
+
+#clear-filters {
+  font: inherit;
+  color: var(--accent, #d7b8ee);
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.article-shell .container {
+  font-size: 1.125rem;
+  max-width: 65ch;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.article-body {
+  line-height: 1.6;
+}
+
+.article-body a,
+.article-toc a,
+.related-posts a,
+#clear-filters {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.article-body pre,
+.article-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.article-toc {
+  margin-bottom: 1.5rem;
+}
+
+.article-toc ol {
+  margin: 0.75rem 0;
+  padding-left: 1.6rem;
+}
+
+.article-toc li + li {
+  margin-top: 0.5rem;
+}
+
+.article-end {
+  margin-top: 2.5rem;
+  border-top: 1px solid #444;
+  padding-top: 0.5rem;
+}
+
+.related-posts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.related-posts h2 {
+  margin: 0;
+}
+
+.article-end .archive-return {
+  display: inline-block;
+  margin-top: 2rem;
+}

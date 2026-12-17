@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/static/style.css" data-frontend-css>
   <link rel="stylesheet" href="/static/pygments.css" data-frontend-css>
   <link rel="stylesheet" href="/static/frontend-off.css" data-frontend-off-css disabled>
+  <link rel="stylesheet" href="/static/reading.css">
   <script>
     try {
       if (localStorage.getItem("karan-frontend-off") === "1") {
@@ -42,6 +43,7 @@
 <body class="page">
     <canvas id="site-bg" aria-hidden="true"></canvas>
   <div class="site-shell">
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site-header">
       <div class="container">
         <a class="brand" href="/">Karan Jakhar</a>
@@ -62,14 +64,14 @@
               href="https://drive.google.com/file/d/1EG6JURb2-vgF0dbtkOVAtxGb1j3czvfp"
 target="_blank" rel="noreferrer"            >Resume</a>
         </nav>
-        <div class="header-controls">
+        <div class="header-controls" hidden>
           <button type="button" id="frontend-toggle" class="frontend-toggle" aria-pressed="false">frontend off</button>
-          <button type="button" id="void-toggle" class="void-toggle" aria-label="Darker mode">darker</button>
+            <button type="button" id="void-toggle" class="void-toggle" aria-label="Darker mode">darker</button>
         </div>
       </div>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
   <section class="section article-shell">
     <div class="container narrow">
       <header class="article-header">
@@ -113,8 +115,7 @@ target="_blank" rel="noreferrer"            >Resume</a>
       </div>
     </footer>
   </div>
-  <script src="/static/hero-constellation.js" defer></script>
-  <script src="/static/contact-net.js" defer></script>
+    <script src="/static/hero-constellation.js" defer></script>
   <script>
     (function () {
       var key = "karan-frontend-off";
@@ -138,11 +139,14 @@ target="_blank" rel="noreferrer"            >Resume</a>
         if (localStorage.getItem(key) === "1") setFrontendOff(true);
       } catch (e) {}
       if (button) {
+        button.parentElement.hidden = false;
         button.addEventListener("click", function () {
           setFrontendOff(!isFrontendOff());
         });
       }
       window.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.isContentEditable) return;
+        if (document.querySelector(".void-overlay")) return;
         if (event.key !== "f" && event.key !== "F") return;
         if (event.target.matches && event.target.matches("input, textarea, select")) return;
         setFrontendOff(!isFrontendOff());

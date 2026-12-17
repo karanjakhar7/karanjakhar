@@ -39,7 +39,7 @@ h3 {
   margin-top: 0.75rem;
 }
 
-.post-card {
+.post-card:not([hidden]) {
   display: block;
   margin-bottom: 1.5rem;
   padding-top: 1rem;
@@ -74,7 +74,8 @@ time {
 }
 
 .tag-pinned,
-.text-link,
+.post-card .text-link,
+.void-toggle,
 .post-stack-footer,
 .hero-actions,
 .contact-cta,
@@ -87,7 +88,14 @@ svg {
 
 .post-filter {
   width: 100%;
-  max-width: 28rem;
+  box-sizing: border-box;
+  margin: 1rem 0;
   padding: 0.35rem;
   font: inherit;
+}
+
+.tag[aria-pressed="true"],
+#active-tags .tag {
+  color: #111;
+  background: #d7b8ee;
 }
