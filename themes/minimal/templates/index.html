@@ -8,8 +8,8 @@
         <h1>{{ hero.title }}</h1>
         <p class="hero-text">{{ hero.text }}</p>
         <div class="hero-actions">
-          {% if work %}
-            <a class="button button-primary" href="/#work">See what I've built</a>
+          {% if projects %}
+            <a class="button button-primary" href="/#projects">See what I've built</a>
           {% endif %}
           <a class="button button-secondary" href="/blog/">Read the blog</a>
           {% if resume.url %}
@@ -19,6 +19,27 @@
       </div>
     </div>
   </section>
+
+  {% if featured %}
+  <section class="section featured-writing" aria-labelledby="featured-title">
+    <div class="container">
+      <div class="section-heading">
+        <h2 id="featured-title">Featured writing</h2>
+        <a class="text-link" href="/blog/">All posts &rarr;</a>
+      </div>
+      <div class="post-grid featured-grid">
+        {% for post in featured %}
+          <a class="post-card" href="{{ post.url }}">
+            <p class="tag-row"><span class="tag tag-category">{{ post.category }}</span></p>
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.summary }}</p>
+            <p class="post-meta">{{ post.reading_time }} min read</p>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
 
   <section class="section section-muted home-section-anchor" id="about">
     <div class="container about-grid">
@@ -33,17 +54,17 @@
     </div>
   </section>
 
-  {% if work %}
-  <section class="section home-section-anchor" id="work">
-    <div class="container">
+  {% if projects %}
+  <section class="section home-section-anchor" id="projects">
+    <div class="container home-section-anchor" id="work">
       <div class="section-heading">
         <div>
-          <p class="section-label">Selected Work</p>
+          <p class="section-label">Selected Projects</p>
           <h2>What I've built.</h2>
         </div>
       </div>
       <div class="post-grid">
-        {% for post in work %}
+        {% for post in projects %}
           <a class="post-card" href="{{ post.url }}">
             {% if post.pinned %}
               <span class="tag tag-pinned" aria-label="Pinned post">
@@ -63,6 +84,7 @@
   </section>
   {% endif %}
 
+  {% if recent_posts %}
   <section class="section section-muted">
     <div class="container">
       <div class="section-heading">
@@ -97,6 +119,7 @@
     </div>
   </section>
 
+  {% endif %}
   <section class="section home-section-anchor" id="contact">
     <div class="container">
       <div class="contact-panel">

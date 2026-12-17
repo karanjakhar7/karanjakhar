@@ -24,8 +24,11 @@ uv run python build.py --clean --drafts --serve
 
 The helper creates a draft in [content/blog](content/blog/). Edit the title, date, summary, category and two to four tags. The template already supplies the page title, so start sections at `##`. A post needs a date. A future date alone does **not** hide it.
 
-- **Work** posts appear in Selected Work. Other categories supply the four most recent essays on the homepage. Use **Engineering**, **Philosophy** or **Notions** for those.
-- `pinned: true` raises a post in the archive and its homepage group. The feed stays chronological.
+- Use **Note to Self** for personal essays and observations, **Engineering** for technical writing and **Projects** for project write-ups.
+- Legacy categories and archive links still work. Notions and Philosophy resolve to Note to Self. Work resolves to Projects.
+- **Projects** posts appear in Selected Projects, with pinned projects first. The archive and feed always show the newest posts first.
+- Set `featured_writing` in [config.yaml](config.yaml) to up to three essay slugs in display order. Latest writing shows the four newest remaining essays.
+- Add multiple topics with `tags: [LLMs, Pipelines]`. Readers can combine a category, search text and any number of tags. A post must match every selected tag. Try [LLMs and Pipelines](http://127.0.0.1:8000/blog/?tag=LLMs&tag=Pipelines) locally.
 - The filename supplies the default slug. Keep published slugs stable. The canonical path is `/blog/{slug}/` and the old `/{filename}.html` path redirects.
 - Put images under [content/assets](content/assets/) and reference them as `/assets/…`. Include descriptive alt text.
 
@@ -44,6 +47,7 @@ Set `draft: false` when ready. Always clean after a draft preview so old HTML ca
 ## Check a release
 
 ```sh
+uv run python -m unittest discover -s tests
 uv run python build.py --clean
 ```
 

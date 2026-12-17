@@ -3,35 +3,58 @@
 {% block content %}
   <article class="section article-shell">
     <div class="container narrow">
-      <p class="section-label"><a class="text-link" href="/blog/">Back to blog</a></p>
+      <p class="section-label"><a class="text-link archive-return" href="/blog/">← Back to blog</a></p>
       <header class="article-header">
-        {% if post.category %}<p class="tag-row"><span class="tag tag-category">{{ post.category }}</span></p>{% endif %}
+        {% if post.category %}
+          <p class="tag-row"><a class="tag tag-category" href="/blog/?category={{ post.category | urlencode }}">{{ post.category }}</a></p>
+        {% endif %}
         <h1>{{ post.title }}</h1>
         <p class="post-meta">{{ post.date_display }} · {{ post.reading_time }} min read</p>
-        <p class="content-audit">Words: {{ post.word_count }} · Decorative elements required to understand this: 0</p>
+      </header>
+      {% if sections %}
+        <details class="article-toc">
+          <summary>On this page</summary>
+          <nav aria-label="Table of contents">
+            <ol>
+            {% for anchor, label in sections %}
+              <li><a href="#{{ anchor }}">{{ label }}</a></li>
+            {% endfor %}
+            </ol>
+          </nav>
+        </details>
+      {% endif %}
+      <div class="article-body">{{ article_body | safe }}</div>
+      <footer class="article-end">
         {% if post.tags %}
           <p class="tag-row">
             {% for tag in post.tags %}
-              <span class="tag">{{ tag }}</span>
+              <a class="tag" href="/blog/?tag={{ tag | urlencode }}">{{ tag }}</a>
             {% endfor %}
           </p>
         {% endif %}
-      </header>
-      <div class="article-body">{{ post.html_body | safe }}</div>
-      <div class="contact-panel article-cta">
-        <div class="contact-copy">
-          <p class="section-label">Let's talk</p>
-          <h2>Building something at the edge of AI?</h2>
-        </div>
-        <div class="contact-actions">
-          {% if contact.email %}
-            <a class="button button-secondary-light" href="mailto:{{ contact.email }}">Email me</a>
-          {% endif %}
-          {% if social.linkedin %}
-            <a class="button button-secondary-light" href="{{ social.linkedin }}" rel="noreferrer" target="_blank">LinkedIn</a>
-          {% endif %}
-        </div>
-      </div>
+        <p class="content-audit">Words: {{ post.word_count }} · Decorative elements required to understand this: 0</p>
+        {% if related %}
+          <nav class="related-posts" aria-label="Related posts">
+            <h2 class="section-label">Read next</h2>
+            {% for item in related %}
+              <a href="{{ item.url }}">{{ item.title }} <span aria-hidden="true">→</span></a>
+            {% endfor %}
+          </nav>
+        {% endif %}
+        <a class="text-link archive-return" href="/blog/">← Back to blog</a>
+      </footer>
     </div>
   </article>
+  <script>
+    // Retain the reader's archive filters without changing canonical article URLs.
+    if (document.referrer) {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname === '/blog/' && from.search) {
+        document.querySelectorAll('.archive-return').forEach(link => {
+          link.href = from.pathname + from.search;
+          link.textContent = '← Back to results';
+        });
+      }
+    }
+  </script>
 {% endblock %}

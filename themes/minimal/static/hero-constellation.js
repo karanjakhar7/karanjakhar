@@ -253,27 +253,47 @@
     if (konamiPos === KONAMI.length) { konamiPos = 0; supernova(); }
   });
 
-  // egg #1: "darker" -> fade the world to the void, hide the only way out.
+  // egg #1: "darker" fades the world to the void.
   var darker = document.getElementById("void-toggle");
   if (darker) {
     darker.addEventListener("click", function () {
       var ov = document.createElement("div");
       ov.className = "void-overlay";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-modal", "true");
+      ov.setAttribute("aria-label", "Darker mode");
       ov.innerHTML = '<p>this is the darkest</p>' +
         '<button type="button" class="void-back">come back</button>';
       document.body.appendChild(ov);
+      var shell = document.querySelector(".site-shell");
+      var back = ov.querySelector(".void-back");
+      shell.inert = true;
+      back.focus();
       stop();
       requestAnimationFrame(function () { ov.classList.add("on"); });
-      ov.querySelector(".void-back").addEventListener("click", function () {
+      function closeOverlay() {
+        window.removeEventListener("keydown", dismiss);
         ov.classList.remove("on");
-        setTimeout(function () { ov.remove(); start(); }, 600);
-      });
+        back.disabled = true;
+        setTimeout(function () {
+          ov.remove();
+          shell.inert = false;
+          darker.focus();
+          start();
+        }, reduce ? 0 : 600);
+      }
+      function dismiss(event) {
+        if (event.key === "Escape") closeOverlay();
+        if (event.key === "Tab") event.preventDefault();
+      }
+      window.addEventListener("keydown", dismiss);
+      back.addEventListener("click", closeOverlay);
     });
   }
 
   // egg #3: click empty space -> drop a new star into the cloud; it links up.
   function isInteractive(t) {
-    return t.closest && t.closest("a, button, input, textarea, select, label");
+    return t.closest && t.closest("a, button, input, textarea, select, label, summary");
   }
   window.addEventListener("click", function (e) {
     if (reduce || isInteractive(e.target)) return;
@@ -295,6 +315,7 @@
 
   // egg #4: press "g" to cut the strings — the cloud falls; press again to float back up.
   window.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.isContentEditable) return;
     if (reduce || (e.key !== "g" && e.key !== "G")) return;
     if (e.target.matches && e.target.matches("input, textarea")) return;
     if (gravity) {

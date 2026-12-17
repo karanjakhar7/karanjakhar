@@ -398,8 +398,22 @@ a.post-card:hover {
   opacity: 0.6; /* keep it a quiet backdrop so the CTA stays dominant */
 }
 
-.article-cta {
-  margin-top: 3.5rem;
+.featured-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+
+.featured-grid .post-card {
+  border-top: 2px solid var(--accent);
+}
+
+.post-stack .post-card h2 {
+  font-size: clamp(1.3rem, 3vw, 1.65rem);
+  line-height: 1.25;
+  margin-block: 0.75rem 0.5rem;
+}
+
+.post-stack .tag-row {
+  margin: 1rem 0 0;
 }
 
 .post-card h2,
@@ -411,16 +425,6 @@ a.post-card:hover {
 
 .post-card p {
   margin: 0.4rem 0;
-}
-
-/* clamp the summary (the only unclassed <p> in a card) so long text
-   doesn't make cards uneven; full text is on the post page. */
-.post-card p:not([class]) {
-  display: -webkit-box;
-  line-clamp: 3;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .post-card a:hover,
@@ -456,7 +460,8 @@ a.post-card:hover {
   padding: 0.28rem 0.6rem;
   border-radius: var(--radius-sm);
   background: var(--surface-strong);
-  color: var(--ink-soft);
+  border: 1px solid transparent;
+  color: #c7c7c7;
   font-family: var(--mono);
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -498,7 +503,7 @@ a.post-card:hover {
 
 .post-filter {
   width: 100%;
-  margin-bottom: 2.5rem;
+  margin: 1rem 0;
   padding: 0.75rem 1rem;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -509,12 +514,32 @@ a.post-card:hover {
 }
 
 .post-filter:focus {
-  outline: none;
   border-color: var(--accent);
 }
 
-.post-stack .tag {
-  cursor: pointer;
+.post-filter::placeholder {
+  color: #aaa;
+}
+
+.tag:is(button, a):hover {
+  border-color: var(--accent);
+}
+
+.tag[aria-pressed="true"],
+#active-tags .tag {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.result-line {
+  color: var(--ink-soft);
+  font: 0.8125rem var(--mono);
+}
+
+.article-toc {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1rem;
 }
 
 .page-intro {
@@ -534,10 +559,6 @@ a.post-card:hover {
   margin-bottom: 2rem;
 }
 
-.article-body {
-  font-size: 1.08rem;
-}
-
 .article-body > *:first-child {
   margin-top: 0;
 }
@@ -545,7 +566,7 @@ a.post-card:hover {
 .article-body h2,
 .article-body h3,
 .article-body h4 {
-  margin-top: 2.2rem;
+  margin-top: 2.6rem;
   margin-bottom: 0.8rem;
   font-family: var(--serif);
   line-height: 1.15;
@@ -559,14 +580,8 @@ a.post-card:hover {
   font-style: italic;
 }
 
-.article-body pre,
-.article-body table,
-.article-body img {
-  max-width: 100%;
-}
-
 .article-body pre {
-  overflow-x: auto;
+  padding: 1rem;
 }
 
 .article-body img {
@@ -645,8 +660,7 @@ a.post-card:hover {
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
-  opacity: 0.55;
-  transition: opacity 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .void-toggle:hover {
@@ -664,7 +678,7 @@ a.post-card:hover {
   justify-content: center;
   gap: 2rem;
   background: #000;
-  color: #6a6a6a;
+  color: #999;
   opacity: 0;
   transition: opacity 600ms ease;
 }
@@ -680,20 +694,19 @@ a.post-card:hover {
   letter-spacing: 0.05em;
 }
 
-/* the way out stays dim — you have to look for it, but it's findable */
 .void-back {
   background: none;
   border: 0;
   cursor: pointer;
   font: inherit;
   font-size: 0.8rem;
-  color: #333;
+  color: #999;
   transition: color 400ms ease;
 }
 
-.void-overlay:hover .void-back,
+.void-back:focus-visible,
 .void-back:hover {
-  color: #888;
+  color: var(--accent);
 }
 
 /* egg #6: the secret /whoami terminal */
@@ -774,6 +787,8 @@ a.post-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .void-overlay { transition: none; }
   .terminal-cursor { animation: none; }
 }
 
@@ -864,6 +879,21 @@ a.post-card:hover {
     padding: 1.75rem 0;
   }
 
+  .section-tight {
+    padding-top: 0;
+  }
+
+  .page-intro {
+    padding-bottom: 1rem;
+  }
+
+  .featured-writing .section-heading {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .section-heading {
     margin-bottom: 1.25rem;
   }
@@ -875,16 +905,5 @@ a.post-card:hover {
   .post-card,
   .not-found-card {
     padding: 1rem 1.1rem;
-  }
-
-  .post-card p:not([class]) {
-    line-clamp: 2;
-    -webkit-line-clamp: 2;
-  }
-
-  /* desktop fills a 4-card row; phones (single column) drop the 4th to
-     keep the homepage short. */
-  .post-grid-recent > :nth-child(n+4) {
-    display: none;
   }
 }

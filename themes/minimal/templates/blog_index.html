@@ -11,90 +11,52 @@
 
   <section class="section section-tight">
     <div class="container narrow">
-      <input type="search" id="post-filter" class="post-filter" placeholder="Filter by tag, category, or keyword" aria-label="Filter posts">
+      <div class="archive-tools" role="search" aria-label="Filter posts" hidden>
+        <div class="category-options" role="group" aria-label="Category" data-aliases='{{ category_aliases | tojson }}'>
+          <button type="button" class="tag" data-category="">All ({{ posts|length }})</button>
+          {% for category, count in categories|dictsort %}
+            <button type="button" class="tag" data-category="{{ category }}">{{ category }} ({{ count }})</button>
+          {% endfor %}
+        </div>
+        <input type="search" id="post-filter" class="post-filter" placeholder="Search posts" aria-label="Search posts">
+        <details class="topic-picker">
+          <summary>Filter by tags</summary>
+          <p class="post-meta">Posts must match all selected tags.</p>
+          <div class="tag-row" role="group" aria-label="Tags">
+            {% for tag in tags %}
+              <button type="button" class="tag" data-tag="{{ tag }}">{{ tag }}</button>
+            {% endfor %}
+          </div>
+        </details>
+        <div id="active-tags" class="tag-row" hidden></div>
+        <div class="result-line">
+          <span role="status" aria-live="polite" aria-atomic="true" id="result-count"></span>
+          <button type="button" id="clear-filters" hidden>Clear filters</button>
+        </div>
+      </div>
       <div class="post-stack">
         {% for post in posts %}
           <article class="post-card">
-            {% if post.pinned %}
-              <span class="tag tag-pinned" aria-label="Pinned post">
-                <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-                  <path d="M5.4 1.8h5.2l-.9 3.6 2.2 2.2v1.2H8.6L8 14.2H6.9l.6-5.4H4.1V7.6l2.2-2.2-.9-3.6Z" />
-                </svg>
-              </span>
-            {% endif %}
-            {% if post.category %}
-              <p class="tag-row"><span class="tag tag-category">{{ post.category }}</span></p>
-            {% endif %}
-            <p class="post-meta">{{ post.date_display }} · {{ post.reading_time }} min read</p>
+            <div class="post-byline">
+              {% if post.category %}
+                <span class="tag tag-category" data-category="{{ post.category }}">{{ post.category }}</span>
+              {% endif %}
+              <span class="post-meta">{{ post.date_display }} · {{ post.reading_time }} min read</span>
+            </div>
             <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
             <p>{{ post.summary }}</p>
             {% if post.tags %}
               <p class="tag-row">
                 {% for tag in post.tags %}
-                  <span class="tag">{{ tag }}</span>
+                  <span class="tag" data-tag="{{ tag }}">{{ tag }}</span>
                 {% endfor %}
               </p>
             {% endif %}
           </article>
         {% endfor %}
       </div>
-      <p class="post-filter-empty" hidden>No posts match that filter.</p>
+      <p class="post-filter-empty" hidden>No posts match those filters. Try clearing a tag or changing your search.</p>
     </div>
   </section>
-
-  <script>
-    // ponytail: filters the already-rendered cards on visible text; clicking a chip filters by it.
-    // Fuzzy: substring is the fast path; on a miss, fall back to per-word edit distance to tolerate typos.
-    (function () {
-      var input = document.getElementById('post-filter');
-      var stack = document.querySelector('.post-stack');
-      var empty = document.querySelector('.post-filter-empty');
-      var posts = stack.querySelectorAll('.post-card');
-      function lev(a, b) {
-        var m = a.length, n = b.length, row = [], i, j;
-        for (j = 0; j <= n; j++) row[j] = j;
-        for (i = 1; i <= m; i++) {
-          var prev = row[0]; row[0] = i;
-          for (j = 1; j <= n; j++) {
-            var tmp = row[j];
-            row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-            prev = tmp;
-          }
-        }
-        return row[n];
-      }
-      function matches(token, words) {
-        var budget = token.length <= 4 ? 1 : 2;
-        for (var i = 0; i < words.length; i++) {
-          if (words[i].indexOf(token) !== -1) return true;
-          if (Math.abs(words[i].length - token.length) <= budget && lev(token, words[i]) <= budget) return true;
-        }
-        return false;
-      }
-      function apply(q) {
-        q = q.trim().toLowerCase();
-        var text, words, tokens = q ? q.split(/\s+/) : [];
-        var shown = 0;
-        posts.forEach(function (el) {
-          text = el.textContent.toLowerCase();
-          var hide = false;
-          if (q && text.indexOf(q) === -1) {
-            words = text.split(/[^a-z0-9]+/);
-            hide = !tokens.every(function (t) { return matches(t, words); });
-          }
-          el.hidden = hide;
-          if (!hide) shown++;
-        });
-        empty.hidden = shown !== 0;
-      }
-      input.addEventListener('input', function () { apply(this.value); });
-      stack.addEventListener('click', function (e) {
-        var tag = e.target.closest('.tag');
-        if (!tag) return;
-        input.value = tag.textContent.trim();
-        apply(input.value);
-        input.scrollIntoView({ block: 'nearest' });
-      });
-    })();
-  </script>
+  <script src="/static/archive.js" defer></script>
 {% endblock %}

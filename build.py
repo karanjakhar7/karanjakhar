@@ -46,6 +46,12 @@ SECTION_PAGE_TARGETS = {
     "about": "/#about",
     "contact": "/#contact",
 }
+# Resolve legacy frontmatter and bookmarked archive filters the same way.
+CATEGORY_ALIASES = {
+    "notions": "Note to Self",
+    "philosophy": "Note to Self",
+    "work": "Projects",
+}
 
 
 @dataclass
@@ -233,6 +239,7 @@ def load_content(directory: Path, content_type: str, include_drafts: bool) -> li
         pinned = bool(metadata.get("pinned", False))
 
         if content_type == "post":
+            category = CATEGORY_ALIASES.get(category.lower(), category)
             item_date = parse_date(metadata.get("date"), path)
             url = f"/blog/{slug}/"
             output_rel_path = f"blog/{slug}/index.html"
@@ -290,6 +297,36 @@ def load_content(directory: Path, content_type: str, include_drafts: bool) -> li
 
 def sort_posts_for_display(posts: list[ContentItem]) -> list[ContentItem]:
     return sorted(posts, key=lambda item: (item.pinned, item.date_value or date.min), reverse=True)
+
+
+def article_layout(post: ContentItem) -> tuple[str, list[tuple[str, str]]]:
+    """Adjust only the article view. Preserve Markdown, feed HTML and anchor IDs."""
+    sections = []
+    # The template owns h1. Older posts start with h1, h2 or h3.
+    levels = re.findall(r'<h([1-6])\b', post.html_body)
+    offset = 2 - int(min(levels)) if levels else 0
+
+    def heading(match: re.Match) -> str:
+        level, anchor, label = match.groups()
+        depth = min(6, int(level) + offset)
+        if depth <= 3:
+            sections.append((anchor, html.unescape(re.sub(r"<[^>]+>", "", label))))
+        return f'<h{depth} id="{anchor}">{label}</h{depth}>'
+
+    body = re.sub(r'<h([1-6]) id="([^"]+)">(.*?)</h\1>', heading, post.html_body, flags=re.S)
+    show_toc = (post.reading_time or 0) >= 4 and len(sections) >= 3
+    return body, sections if show_toc else []
+
+
+def related_posts(post: ContentItem, posts: list[ContentItem]) -> list[ContentItem]:
+    """Prefer shared topics, then the same category. Newer posts win ties."""
+    topics = set(post.tags)
+
+    def rank(other: ContentItem) -> tuple[int, bool]:
+        return len(topics.intersection(other.tags)), other.category == post.category
+
+    others = [other for other in posts if other.slug != post.slug and any(rank(other))]
+    return sorted(others, key=rank, reverse=True)[:2]
 
 
 def build_navigation(pages: list[ContentItem], config: dict[str, Any]) -> list[dict[str, Any]]:
@@ -536,7 +573,10 @@ def render_site(config: dict[str, Any], posts: list[ContentItem], pages: list[Co
     section_pages = [page for page in pages if page.slug in SECTION_PAGE_TARGETS]
     rendered_pages = [page for page in pages if page.slug not in SECTION_PAGE_TARGETS]
     tags = build_tag_map(posts)
-    display_posts = sort_posts_for_display(posts)
+    categories = {}
+    for post in posts:
+        if post.category:
+            categories[post.category] = categories.get(post.category, 0) + 1
     global_context = {
         "site": config["site"],
         "social": config["social"],
@@ -561,12 +601,16 @@ def render_site(config: dict[str, Any], posts: list[ContentItem], pages: list[Co
 
     for post in posts:
         meta = build_meta(config["site"], f"{post.title} | {config['site']['title']}", post.summary, post.url, default_image)
+        article_body, sections = article_layout(post)
         render_template(
             environment,
             "blog_post.html",
             output_dir / post.output_rel_path,
             **global_context,
             post=post,
+            article_body=article_body,
+            sections=sections,
+            related=related_posts(post, posts),
             page_title=meta["title"],
             page_description=meta["description"],
             canonical_url=meta["canonical_url"],
@@ -626,7 +670,7 @@ def render_site(config: dict[str, Any], posts: list[ContentItem], pages: list[Co
         "/blog/",
         default_image,
     )
-    blog_context = {**global_context, "posts": display_posts}
+    blog_context = {**global_context, "categories": categories, "category_aliases": CATEGORY_ALIASES}
     render_template(
         environment,
         "blog_index.html",
@@ -648,16 +692,19 @@ def render_site(config: dict[str, Any], posts: list[ContentItem], pages: list[Co
     home_title = str(person_cfg.get("headline") or config["site"]["title"])
     home_description = str(person_cfg.get("bio") or config["site"]["description"])
     home_meta = build_meta(config["site"], home_title, home_description, "/", default_image)
-    # Posts in the "Work" category are surfaced as Selected Work; the rest are "latest writing".
-    work_posts = sort_posts_for_display([p for p in posts if p.category.lower() == "work"])
-    recent_posts = sort_posts_for_display([p for p in posts if p.category.lower() != "work"])[:4]
+    projects = sort_posts_for_display([p for p in posts if p.category.lower() == "projects"])
+    writing = {p.slug: p for p in posts if p.category.lower() != "projects"}
+    picks = dict.fromkeys(config.get("featured_writing", []))
+    featured = [writing[slug] for slug in picks if slug in writing][:3]
+    recent_posts = [p for p in writing.values() if p not in featured][:4]
     render_template(
         environment,
         "index.html",
         output_dir / "index.html",
         **global_context,
         recent_posts=recent_posts,
-        work=work_posts,
+        featured=featured,
+        projects=projects,
         page_title=home_meta["title"],
         page_description=home_meta["description"],
         canonical_url=home_meta["canonical_url"],

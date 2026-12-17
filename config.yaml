@@ -10,6 +10,11 @@ site:
 
 theme: "minimal"
 
+# Homepage only. The archive and feed stay in publication order.
+featured_writing:
+  - making-llm-output-reliable
+  - ideal-state-fallacy
+
 hero:
   image: "/assets/hero/background.jpg"
   title: "Karan Jakhar"
