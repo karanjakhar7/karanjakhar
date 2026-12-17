@@ -1,66 +1,58 @@
-## karanjakhar.net
+# karanjakhar.net
 
-A custom static site generator for [karanjakhar.net](https://karanjakhar.net), built in plain Python with Jinja templates and Markdown content.
+[Personal site](https://karanjakhar.net/) · [Writing archive](https://karanjakhar.net/blog/) · [RSS](https://karanjakhar.net/feed.xml)
 
-### Stack
+A small Python generator turns Markdown into static HTML for GitHub Pages. Jinja renders the pages, Pygments highlights code, and browser JavaScript adds search, the appearance controls and the background effects. Reading and navigation work without a server-side application.
 
-- Python 3.11+
-- `uv`
-- `markdown`
-- `pyyaml`
-- `jinja2`
-- `Pygments`
+## Preview a change
 
-### Local development
+From this checkout, use Python 3.11+ and uv.
 
-Install dependencies:
-
-```bash
-uv sync
+```sh
+uv sync --frozen
+uv run python build.py --clean --serve
 ```
 
-Build the site:
+Open [the local preview](http://localhost:8000). Rebuild after edits. Add `--port 8010` if needed. `--clean` replaces the generated `output/` directory. Keep original files under `content/` and `themes/`.
 
-```bash
-uv run python build.py
+## Write a post
+
+```sh
+uv run python scripts/new_post.py "What a successful exit code misses"
+uv run python build.py --clean --drafts --serve
 ```
 
-Build from a clean output directory:
+The helper creates a draft in [content/blog](content/blog/). Edit the title, date, summary, category and two to four tags. The template already supplies the page title, so start sections at `##`. A post needs a date. A future date alone does **not** hide it.
 
-```bash
+- **Work** posts appear in Selected Work. Other categories supply the four most recent essays on the homepage. Use **Engineering**, **Philosophy** or **Notions** for those.
+- `pinned: true` raises a post in the archive and its homepage group. The feed stays chronological.
+- The filename supplies the default slug. Keep published slugs stable. The canonical path is `/blog/{slug}/` and the old `/{filename}.html` path redirects.
+- Put images under [content/assets](content/assets/) and reference them as `/assets/…`. Include descriptive alt text.
+
+Set `draft: false` when ready. Always clean after a draft preview so old HTML cannot linger in the output folder.
+
+## Find the right file
+
+| Change | Source |
+| --- | --- |
+| Identity, links, titles, theme and social image | [config.yaml](config.yaml) |
+| About and Contact | [content/pages](content/pages/) renders into `/#about` and `/#contact`. Both source files are required. |
+| Home cards, archive, posts, terminal and 404 | [Jinja templates](themes/minimal/templates/) |
+| Layout, plain view and animations | [Theme assets](themes/minimal/static/) |
+| Frontmatter, ordering, redirects, metadata, RSS and sitemap | [build.py](build.py) |
+
+## Check a release
+
+```sh
 uv run python build.py --clean
 ```
 
-Include draft content:
+Check the archive and homepage listings, open the new post on a narrow screen and follow its internal links. Verify the canonical URL, feed order and sitemap. Try the archive in both appearance modes.
 
-```bash
-uv run python build.py --drafts
-```
+[Build Check](.github/workflows/build-check.yml) builds pull requests and watches the push branches listed in the workflow. Run the clean build locally before pushing directly to `master`.
 
-Serve a local preview on `http://localhost:8000`:
+## Publish
 
-```bash
-uv run python build.py --serve
-```
+Review `git status --short` and commit everything intended for publication, including new files. When ready to publish, run [`./scripts/deploy.sh`](scripts/deploy.sh). It creates a timestamped `deploy-*` tag and **pushes the branch and tag**. The script checks tracked changes only. Untracked drafts stay local.
 
-### Project structure
-
-- `config.yaml` contains site metadata and theme selection.
-- `content/blog/` stores blog posts with YAML frontmatter.
-- `content/pages/` stores standalone pages.
-- `content/assets/` stores images and other static content assets.
-- `themes/minimal/` contains the tracked custom theme.
-- `build.py` generates the static site into `output/`.
-- `pyproject.toml` and `uv.lock` manage the Python environment.
-
-### Deployment
-
-GitHub Actions runs the regular build check on pushes and PRs, but production deployment now happens only when you push a `deploy-*` tag. The root `CNAME` file remains the source of truth for the custom domain and is copied into the build output during generation.
-
-Trigger a deployment with one command:
-
-```bash
-./scripts/deploy.sh
-```
-
-The script creates a unique deploy tag for the current `HEAD` and pushes both your current branch and the tag to `origin`.
+The [deployment workflow](.github/workflows/deploy.yml) also supports a manual run. It builds without drafts and publishes `output/` to `gh-pages`. [CNAME](CNAME) defines the custom domain. Verify the published article, [sitemap](https://karanjakhar.net/sitemap.xml) and RSS feed after the workflow finishes.

@@ -18,11 +18,11 @@ karanjakhar.net, commits it, and optionally deploys it.
 
 ## Blog project details
 
-- **Repo**: `/Users/karan/karan/projects/blog/karanjakhar`
+- **Repo**: use the checkout containing this skill, `build.py` and `config.yaml`. Run all commands from that repository root.
 - **Posts directory**: `content/blog/`
 - **Build command**: `uv run python build.py`
 - **Deploy script**: `./scripts/deploy.sh`
-- **Branch**: `custom-ssg`
+- **Branch**: `master`
 
 ## Step 1 — Gather the content
 
@@ -42,14 +42,14 @@ Check whether the content already has a YAML frontmatter block (starts with `---
 - `title`: required — if missing, derive from the first `# Heading` in the content, or ask the user
 - `date`: required — if missing, use today's date in `YYYY-MM-DD` format
 - `summary`: optional but recommended — if missing and the user didn't mention one, generate a 1-2 sentence summary from the opening paragraph
-- `tags`: optional — leave as `[]` if not specified
+- `category` and `tags`: follow AGENTS.md. Give the post one category and two to four specific tags.
 - `draft`: set to `false` for a live post (this is a publish workflow)
 
 **If no frontmatter**, construct it from scratch:
 1. Derive `title` from the first `# Heading` in the content, or ask the user if none exists
 2. Set `date` to today (`YYYY-MM-DD`)
 3. Generate a short `summary` (≤220 chars) from the opening paragraph
-4. Set `tags: []` unless the user specified tags
+4. Choose a category and two to four relevant tags. Work posts appear under Selected Work.
 5. Set `draft: false`
 
 **Frontmatter format:**
@@ -58,7 +58,8 @@ Check whether the content already has a YAML frontmatter block (starts with `---
 title: "Your Post Title"
 date: 2024-06-14
 summary: "A brief description of what the post is about, kept under 220 characters."
-tags: []
+category: "Engineering"
+tags: ["Example", "Second topic"]
 draft: false
 ---
 ```
@@ -79,14 +80,15 @@ Target file path: `content/blog/{slug}.md`
 
 ## Step 4 — Write the file
 
-Write the final markdown file to `content/blog/{slug}.md` inside the blog repo. The file should look like:
+The template supplies the H1. Start body headings at H2 and remove a duplicate title. Write the final markdown file to `content/blog/{slug}.md` inside the blog repo. The file should look like:
 
 ```markdown
 ---
 title: "Post Title"
 date: 2024-06-14
 summary: "Brief summary here."
-tags: []
+category: "Engineering"
+tags: ["Example", "Second topic"]
 draft: false
 ---
 
@@ -97,11 +99,10 @@ Show the user a brief preview of the frontmatter before writing, so they can con
 
 ## Step 5 — Build and serve locally for preview
 
-After committing, build the site and serve it locally so the user can verify the post before pushing live.
+Before committing, build the site and serve it locally so the user can verify the post before pushing live.
 
 ```bash
-cd /Users/karan/karan/projects/blog/karanjakhar
-uv run python build.py && uv run python -m http.server 8000 --directory dist
+uv run python build.py --clean --serve
 ```
 
 Tell the user: "Built and serving locally at http://localhost:8000 — take a look and let me know when you're ready to deploy, or if anything needs changing."
@@ -115,7 +116,6 @@ Once the user responds, stop the server. It shouldn't be running forever.
 From the blog repo directory, stage and commit:
 
 ```bash
-cd /Users/karan/karan/projects/blog/karanjakhar
 git add content/blog/{slug}.md
 git commit -m "Add blog post: {title}"
 ```
@@ -129,7 +129,6 @@ Only proceed here after the user explicitly says to deploy (e.g. "deploy it", "l
 
 Run the deploy script from the blog repo directory:
 ```bash
-cd /Users/karan/karan/projects/blog/karanjakhar
 ./scripts/deploy.sh
 ```
 
@@ -145,4 +144,4 @@ After it runs, tell the user: "Deployed. GitHub Actions is building the site now
 - **User pastes markdown without a title heading**: ask for the title before proceeding
 - **Slug collision**: tell the user and ask what they want to do
 - **Uncommitted changes in the repo already**: the deploy script will refuse — warn the user upfront and handle the commit properly before calling deploy
-- **User wants to keep it as a draft**: set `draft: true` and skip the deployment question entirely, explaining that draft posts won't appear in the live build
+- **Drafts** — Set `draft: true`, include `--drafts` in the preview command, and skip deployment. Clean the next public build to exclude the preview.
