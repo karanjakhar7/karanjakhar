@@ -51,15 +51,32 @@ class ReadingTests(unittest.TestCase):
         links = re.findall(r'<a class="post-card" href="([^"]+)"', home)
         self.assertEqual(len(links), len(set(links)))
         projects = [p for p in self.posts if p.category.lower() == "projects"]
-        essays = {p.slug: p.url for p in self.posts if p not in projects}
-        picks = dict.fromkeys(self.config.get("featured_writing", []))
-        featured = [essays[slug] for slug in picks if slug in essays][:3]
-        recent = [url for url in essays.values() if url not in featured][:4]
-        self.assertEqual(links, featured + [p.url for p in build.sort_posts_for_display(projects)] + recent)
+        self.assertNotIn("Featured writing", home)
+        self.assertNotIn("Latest writing", home)
+        pins = self.config.get("pinned_writing") or []
+        writing = build.homepage_writing(self.posts, pins)
+        self.assertEqual(links, [p.url for p in build.sort_posts_for_display(projects) + writing])
+        if writing:
+            self.assertEqual(home.count('id="writing"'), 1)
+            section = home.split('id="writing"')[1].split("</section>")[0]
+            self.assertIn('>Writing</h2>', section)
+            self.assertEqual(section.count('class="tag tag-pinned"'),
+                             sum(p.pinned or p.slug in pins for p in writing))
+            if projects:
+                self.assertLess(home.index('id="projects"'), home.index('id="writing"'))
         if projects:
             self.assertIn("Selected Projects", home)
             self.assertIn('id="projects"', home)
             self.assertIn('id="work"', home)
+
+    def test_writing_pin_order_and_fallback(self):
+        essays = build.sort_posts_for_display([p for p in self.posts if p.category != "Projects"])
+        self.assertEqual(build.homepage_writing(self.posts, []), essays[:4])
+        if len(essays) >= 2:
+            pins = [essays[-1].slug, "missing", essays[-1].slug, essays[-2].slug]
+            pins.extend(p.slug for p in self.posts if p.category == "Projects")
+            expected = [essays[-1], essays[-2]] + essays[:-2][:2]
+            self.assertEqual(build.homepage_writing(self.posts, pins), expected)
 
     def test_category_aliases(self):
         archive = (self.root / "blog/index.html").read_text()

@@ -73,10 +73,13 @@ time {
   font-size: 0.9rem;
 }
 
-.tag-pinned,
+.tag-pinned {
+  display: block;
+  font-weight: 700;
+}
+
 .post-card .text-link,
 .void-toggle,
-.post-stack-footer,
 .hero-actions,
 .contact-cta,
 .contact-net,

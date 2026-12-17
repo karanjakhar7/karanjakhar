@@ -27,7 +27,7 @@ The helper creates a draft in [content/blog](content/blog/). Edit the title, dat
 - Use **Note to Self** for personal essays and observations, **Engineering** for technical writing and **Projects** for project write-ups.
 - Legacy categories and archive links still work. Notions and Philosophy resolve to Note to Self. Work resolves to Projects.
 - **Projects** posts appear in Selected Projects, with pinned projects first. The archive and feed always show the newest posts first.
-- Set `featured_writing` in [config.yaml](config.yaml) to up to three essay slugs in display order. Latest writing shows the four newest remaining essays.
+- To pin essays in Writing, list their slugs in display order under `pinned_writing` in [config.yaml](config.yaml). The homepage fills up to four slots, starting with those pins, then any essays marked `pinned: true`, then the newest remaining essays. Set `pinned_writing: []` to clear the list.
 - Add multiple topics with `tags: [LLMs, Pipelines]`. Readers can combine a category, search text and any number of tags. A post must match every selected tag. Try [LLMs and Pipelines](http://127.0.0.1:8000/blog/?tag=LLMs&tag=Pipelines) locally.
 - The filename supplies the default slug. Keep published slugs stable. The canonical path is `/blog/{slug}/` and the old `/{filename}.html` path redirects.
 - Put images under [content/assets](content/assets/) and reference them as `/assets/…`. Include descriptive alt text.

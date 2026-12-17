@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 
+{% macro pin() %}
+  <span class="tag tag-pinned" title="Pinned">
+    <span class="pin-label">Pinned</span>
+    <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+      <path d="M5.4 1.8h5.2l-.9 3.6 2.2 2.2v1.2H8.6L8 14.2H6.9l.6-5.4H4.1V7.6l2.2-2.2-.9-3.6Z" />
+    </svg>
+  </span>
+{% endmacro %}
+
 {% block content %}
   <section class="hero">
     <div class="container hero-inner">
@@ -19,27 +28,6 @@
       </div>
     </div>
   </section>
-
-  {% if featured %}
-  <section class="section featured-writing" aria-labelledby="featured-title">
-    <div class="container">
-      <div class="section-heading">
-        <h2 id="featured-title">Featured writing</h2>
-        <a class="text-link" href="/blog/">All posts &rarr;</a>
-      </div>
-      <div class="post-grid featured-grid">
-        {% for post in featured %}
-          <a class="post-card" href="{{ post.url }}">
-            <p class="tag-row"><span class="tag tag-category">{{ post.category }}</span></p>
-            <h3>{{ post.title }}</h3>
-            <p>{{ post.summary }}</p>
-            <p class="post-meta">{{ post.reading_time }} min read</p>
-          </a>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-  {% endif %}
 
   <section class="section section-muted home-section-anchor" id="about">
     <div class="container about-grid">
@@ -67,11 +55,7 @@
         {% for post in projects %}
           <a class="post-card" href="{{ post.url }}">
             {% if post.pinned %}
-              <span class="tag tag-pinned" aria-label="Pinned post">
-                <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-                  <path d="M5.4 1.8h5.2l-.9 3.6 2.2 2.2v1.2H8.6L8 14.2H6.9l.6-5.4H4.1V7.6l2.2-2.2-.9-3.6Z" />
-                </svg>
-              </span>
+              {{ pin() }}
             {% endif %}
             <p class="post-meta">{{ post.date_display }} · {{ post.reading_time }} min read</p>
             <h3>{{ post.title }}</h3>
@@ -84,24 +68,17 @@
   </section>
   {% endif %}
 
-  {% if recent_posts %}
-  <section class="section section-muted">
+  {% if writing %}
+  <section class="section section-muted home-section-anchor" id="writing" aria-labelledby="writing-title">
     <div class="container">
       <div class="section-heading">
-        <div>
-          <p class="section-label">Recent Posts</p>
-          <h2>Latest writing</h2>
-        </div>
+        <h2 id="writing-title">Writing</h2>
       </div>
-      <div class="post-grid post-grid-recent">
-        {% for post in recent_posts %}
+      <div class="post-grid">
+        {% for post in writing %}
           <a class="post-card" href="{{ post.url }}">
-            {% if post.pinned %}
-              <span class="tag tag-pinned" aria-label="Pinned post">
-                <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-                  <path d="M5.4 1.8h5.2l-.9 3.6 2.2 2.2v1.2H8.6L8 14.2H6.9l.6-5.4H4.1V7.6l2.2-2.2-.9-3.6Z" />
-                </svg>
-              </span>
+            {% if post.pinned or post.slug in pinned_writing %}
+              {{ pin() }}
             {% endif %}
             {% if post.category %}
               <p class="tag-row"><span class="tag tag-category">{{ post.category }}</span></p>
@@ -118,8 +95,8 @@
       </div>
     </div>
   </section>
-
   {% endif %}
+
   <section class="section home-section-anchor" id="contact">
     <div class="container">
       <div class="contact-panel">

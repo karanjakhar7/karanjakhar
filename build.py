@@ -299,6 +299,13 @@ def sort_posts_for_display(posts: list[ContentItem]) -> list[ContentItem]:
     return sorted(posts, key=lambda item: (item.pinned, item.date_value or date.min), reverse=True)
 
 
+def homepage_writing(posts: list[ContentItem], pins: list[str]) -> list[ContentItem]:
+    """Show configured pins in order, then fill the four slots from the remaining essays."""
+    essays = {post.slug: post for post in posts if post.category.lower() != "projects"}
+    pinned = [essays.pop(slug) for slug in pins if slug in essays]
+    return (pinned + sort_posts_for_display(list(essays.values())))[:4]
+
+
 def article_layout(post: ContentItem) -> tuple[str, list[tuple[str, str]]]:
     """Adjust only the article view. Preserve Markdown, feed HTML and anchor IDs."""
     sections = []
@@ -693,17 +700,14 @@ def render_site(config: dict[str, Any], posts: list[ContentItem], pages: list[Co
     home_description = str(person_cfg.get("bio") or config["site"]["description"])
     home_meta = build_meta(config["site"], home_title, home_description, "/", default_image)
     projects = sort_posts_for_display([p for p in posts if p.category.lower() == "projects"])
-    writing = {p.slug: p for p in posts if p.category.lower() != "projects"}
-    picks = dict.fromkeys(config.get("featured_writing", []))
-    featured = [writing[slug] for slug in picks if slug in writing][:3]
-    recent_posts = [p for p in writing.values() if p not in featured][:4]
+    pinned_writing = config.get("pinned_writing") or []
     render_template(
         environment,
         "index.html",
         output_dir / "index.html",
         **global_context,
-        recent_posts=recent_posts,
-        featured=featured,
+        writing=homepage_writing(posts, pinned_writing),
+        pinned_writing=pinned_writing,
         projects=projects,
         page_title=home_meta["title"],
         page_description=home_meta["description"],

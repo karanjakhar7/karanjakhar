@@ -10,8 +10,8 @@ site:
 
 theme: "minimal"
 
-# Homepage only. The archive and feed stay in publication order.
-featured_writing:
+# Homepage Writing pins, in display order. Use [] for no pins.
+pinned_writing:
   - making-llm-output-reliable
   - ideal-state-fallacy
 
