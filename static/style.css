@@ -398,14 +398,6 @@ a.post-card:hover {
   opacity: 0.6; /* keep it a quiet backdrop so the CTA stays dominant */
 }
 
-.featured-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-}
-
-.featured-grid .post-card {
-  border-top: 2px solid var(--accent);
-}
-
 .post-stack .post-card h2 {
   font-size: clamp(1.3rem, 3vw, 1.65rem);
   line-height: 1.25;
@@ -494,6 +486,14 @@ a.post-card:hover {
   color: var(--accent);
   border: 1px solid var(--accent-border);
   transform: translate(35%, -35%);
+}
+
+.pin-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .tag-pinned svg {
@@ -885,13 +885,6 @@ a.post-card:hover {
 
   .page-intro {
     padding-bottom: 1rem;
-  }
-
-  .featured-writing .section-heading {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 
   .section-heading {
